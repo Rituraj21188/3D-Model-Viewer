@@ -28,10 +28,7 @@
     /* Loading Overlay */
     #loading-overlay {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       background: rgba(18, 18, 20, 0.95);
       display: flex;
       flex-direction: column;
@@ -105,7 +102,7 @@
       align-items: center;
       gap: 5px;
       user-select: none;
-      transition: all 0.2s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
       -webkit-tap-highlight-color: transparent;
     }
     .btn:hover {
@@ -145,7 +142,6 @@
       pointer-events: auto;
       z-index: 20;
       user-select: none;
-      transition: all 0.2s ease;
     }
     #touch-status .indicator {
       width: 7px;
@@ -153,7 +149,6 @@
       border-radius: 50%;
       background: #22c55e;
       box-shadow: 0 0 6px #22c55e;
-      transition: background 0.2s ease;
     }
     #touch-status.active {
       color: #38bdf8;
@@ -170,24 +165,25 @@
       color: #64748b;
     }
 
-    /* Drone HUD Telemetry Pill */
+    /* Drone HUD Telemetry + Flight Style Selector */
     #drone-hud {
       position: absolute;
       top: 66px;
       right: 14px;
-      background: rgba(8, 47, 73, 0.88);
-      backdrop-filter: blur(10px);
+      background: rgba(8, 47, 73, 0.90);
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(34, 211, 238, 0.45);
-      border-radius: 10px;
-      padding: 8px 12px;
+      border-radius: 12px;
+      padding: 10px 12px;
       color: #e0f2fe;
       font-size: 11px;
       z-index: 20;
       display: none;
       flex-direction: column;
-      gap: 4px;
-      min-width: 195px;
+      gap: 7px;
+      min-width: 235px;
       pointer-events: auto;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
     #drone-hud.visible {
       display: flex;
@@ -199,22 +195,48 @@
       gap: 10px;
     }
     .hud-label {
-      color: #7dd3fc;
-      font-weight: 600;
-      letter-spacing: 0.4px;
+      color: #22d3ee;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
     .hud-val {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       color: #ffffff;
     }
-    .hud-slider {
-      width: 100%;
-      accent-color: #22d3ee;
-      cursor: pointer;
+    .flight-modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
       margin-top: 2px;
     }
+    .mode-pill {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      color: #bae6fd;
+      padding: 5px 4px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .mode-pill:hover {
+      background: rgba(14, 116, 144, 0.55);
+    }
+    .mode-pill.active {
+      background: #06b6d4;
+      border-color: #67e8f9;
+      color: #082f49;
+      font-weight: 700;
+    }
+    .hud-slider {
+      width: 125px;
+      accent-color: #22d3ee;
+      cursor: pointer;
+    }
 
-    /* 3D Pointer Hotspot Nodes (Reference Style: White circle + Dark Navy Border) */
+    /* 3D Pointer Hotspot Nodes */
     #hotspots-layer {
       position: absolute;
       inset: 0;
@@ -224,6 +246,8 @@
     }
     .hotspot-pin {
       position: absolute;
+      left: 0;
+      top: 0;
       width: 34px;
       height: 34px;
       margin-left: -17px;
@@ -241,11 +265,11 @@
       cursor: pointer;
       pointer-events: auto;
       user-select: none;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, background 0.2s ease;
+      will-change: transform, opacity;
+      transition: background 0.2s ease, opacity 0.25s ease, border-color 0.2s ease;
     }
     .hotspot-pin:hover,
     .hotspot-pin.selected {
-      transform: scale(1.22);
       background: #0f172a;
       color: #ffffff;
       border-color: #38bdf8;
@@ -259,15 +283,14 @@
       border-width: 3.5px;
     }
     .hotspot-pin.occluded {
-      opacity: 0.28;
-      transform: scale(0.85);
+      opacity: 0.26;
     }
     .hotspot-pin::after {
       content: '';
       position: absolute;
       inset: -6px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.6);
+      border: 2px solid rgba(255, 255, 255, 0.55);
       animation: pinPulse 2.4s infinite ease-out;
       pointer-events: none;
     }
@@ -292,14 +315,9 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       display: none;
       pointer-events: auto;
-      animation: slideUp 0.25s ease;
     }
     #info-card.visible {
       display: block;
-    }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
     }
     .card-header {
       display: flex;
@@ -424,7 +442,7 @@
 
     <!-- Features -->
     <div class="control-group">
-      <button class="btn" id="btn-drone-orbit">🚁 Drone Orbit: OFF</button>
+      <button class="btn" id="btn-drone-orbit">🚁 Drone Flight: OFF</button>
       <button class="btn active" id="btn-pins">📍 Pins: ON</button>
       <button class="btn" id="btn-contours">🗺️ Contours: OFF</button>
       <button class="btn" id="btn-labels">🏷️ Labels: ON</button>
@@ -439,19 +457,30 @@
     <span class="close-hint" id="touch-close" title="Dismiss">✕</span>
   </div>
 
-  <!-- Drone Orbit Live Telemetry HUD -->
+  <!-- Drone Trajectory HUD + 3 Flight Modes -->
   <div id="drone-hud">
     <div class="hud-row">
-      <span class="hud-label">UAV ORBIT ACTIVE</span>
+      <span class="hud-label">UAV TRAJECTORY</span>
       <span class="hud-val" id="hud-heading">HDG 000°</span>
     </div>
+    <div class="flight-modes">
+      <button class="mode-pill active" data-mode="orbit">360° Orbit</button>
+      <button class="mode-pill" data-mode="flyby">Low Fly-By</button>
+      <button class="mode-pill" data-mode="figure8">Figure-8</button>
+    </div>
     <div class="hud-row">
-      <span style="color:#94a3b8;">Rel. Altitude</span>
+      <span style="color:#94a3b8;">AGL Alt / Speed</span>
       <span class="hud-val" id="hud-alt">-- m</span>
     </div>
     <div class="hud-row">
-      <span style="color:#94a3b8;">Orbit Speed</span>
-      <input type="range" id="orbit-speed" class="hud-slider" min="0.1" max="1.5" step="0.1" value="0.45" />
+      <span style="color:#94a3b8;">Flight Speed</span>
+      <input type="range" id="orbit-speed" class="hud-slider" min="0.04" max="0.35" step="0.01" value="0.12" />
+    </div>
+    <div class="hud-row">
+      <label style="color:#bae6fd; display:flex; align-items:center; gap:5px; cursor:pointer;">
+        <input type="checkbox" id="toggle-path-vis" checked style="accent-color:#22d3ee;" />
+        Show 3D Flight Path
+      </label>
     </div>
   </div>
 
@@ -506,13 +535,16 @@
     renderer.toneMappingExposure = 1.0;
     container.appendChild(renderer.domElement);
 
-    // 2. OrbitControls (Desktop + Android Touch)
+    // 2. Smooth OrbitControls (Desktop + Android Touch)
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
+    controls.dampingFactor = 0.07;
+    controls.rotateSpeed = 0.85;
+    controls.panSpeed = 0.85;
+    controls.zoomSpeed = 0.9;
     controls.screenSpacePanning = true;
     controls.autoRotate = false;
-    controls.autoRotateSpeed = 2.0;
+    controls.autoRotateSpeed = 1.5;
 
     controls.touches = {
       ONE: THREE.TOUCH.ROTATE,
@@ -527,11 +559,7 @@
 
     window.addEventListener('touchstart', (e) => {
       touchBadge.classList.add('active');
-      if (e.touches.length === 1) {
-        touchText.innerText = '1-Finger Orbiting';
-      } else if (e.touches.length >= 2) {
-        touchText.innerText = '2-Finger Zoom / Pan';
-      }
+      touchText.innerText = e.touches.length === 1 ? '1-Finger Orbiting' : '2-Finger Zoom / Pan';
     }, { passive: true });
 
     window.addEventListener('touchend', (e) => {
@@ -597,9 +625,10 @@
 
     scene.add(hemiLight, keyLight, fillLight);
 
-    // 5. Global State for Model, Drone Orbit & Hotspots
+    // 5. Global State for Model, Drone Flight & Hotspots
     let loadedModel = null;
     let modelMaxDim = 10;
+    let modelSize = new THREE.Vector3(10, 4, 10);
     let initialCameraState = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
 
     // Smooth Camera Fly-To Animation State
@@ -612,43 +641,105 @@
       endTarget: new THREE.Vector3()
     };
 
-    // Drone Orbit Trajectory Group & State
+    // Multi-Style Drone Trajectory System (Closed CatmullRomCurves for buttery spline motion)
     const droneOrbitGroup = new THREE.Group();
     droneOrbitGroup.visible = false;
     scene.add(droneOrbitGroup);
 
-    let droneOrbitState = {
+    let droneFlightState = {
       active: false,
-      angle: 0,
-      radius: 10,
-      baseHeight: 5,
-      speed: 0.45,
+      mode: 'orbit', // 'orbit' | 'flyby' | 'figure8'
+      u: 0,          // Normalized spline parameter [0..1]
+      speed: 0.12,   // Loops per second
+      showPath: true,
+      camCurve: null,
+      lookCurve: null,
       droneMarker: null
     };
 
-    function buildDroneTrajectoryVisuals(maxDim) {
+    function buildDroneTrajectory(mode) {
       droneOrbitGroup.clear();
-      const radius = maxDim * 0.95;
-      const baseHeight = maxDim * 0.48;
-      droneOrbitState.radius = radius;
-      droneOrbitState.baseHeight = baseHeight;
+      const maxDim = modelMaxDim;
+      const sx = modelSize.x;
+      const sy = modelSize.y;
+      const sz = modelSize.z;
 
-      // Build 3D orbital flight path curve (gentle undulating altitude like a real POI drone orbit)
-      const curvePoints = [];
-      const segments = 96;
-      for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * Math.PI * 2;
-        const x = Math.cos(theta) * radius;
-        const z = Math.sin(theta) * radius;
-        const y = baseHeight + Math.sin(theta * 2) * (maxDim * 0.08);
-        curvePoints.push(new THREE.Vector3(x, y, z));
+      const camPoints = [];
+      const lookPoints = [];
+
+      if (mode === 'orbit') {
+        // Style 1: 360° Orbital POI Inspection Ring
+        const rX = Math.max(sx * 0.72, maxDim * 0.65);
+        const rZ = Math.max(sz * 0.72, maxDim * 0.65);
+        const baseY = sy * 0.65 + maxDim * 0.28;
+        const steps = 64;
+        for (let i = 0; i < steps; i++) {
+          const theta = (i / steps) * Math.PI * 2;
+          camPoints.push(new THREE.Vector3(
+            Math.cos(theta) * rX,
+            baseY + Math.sin(theta * 2) * (maxDim * 0.05),
+            Math.sin(theta) * rZ
+          ));
+          lookPoints.push(new THREE.Vector3(0, sy * 0.05, 0));
+        }
+      } else if (mode === 'flyby') {
+        // Style 2: Low-Altitude Cinematic Fly-By Pass over both circular basins
+        const lowY = sy * 0.48 + maxDim * 0.13;
+        const highY = sy * 0.65 + maxDim * 0.30;
+        const spanX = sx * 0.62;
+        const spanZ = sz * 0.45;
+
+        camPoints.push(
+          new THREE.Vector3(-spanX, lowY, spanZ * 0.85),
+          new THREE.Vector3(-spanX * 0.35, lowY * 0.92, spanZ * 0.18),
+          new THREE.Vector3(0.0, lowY * 0.88, -0.05),
+          new THREE.Vector3(spanX * 0.38, lowY * 0.94, -spanZ * 0.25),
+          new THREE.Vector3(spanX, lowY * 1.15, -spanZ * 0.85),
+          new THREE.Vector3(spanX * 0.45, highY, -spanZ * 0.95),
+          new THREE.Vector3(-spanX * 0.45, highY, spanZ * 0.95)
+        );
+
+        // Camera smoothly looks slightly ahead along the structure during the fly-by
+        lookPoints.push(
+          new THREE.Vector3(-sx * 0.15, sy * 0.08, sz * 0.10),
+          new THREE.Vector3(0.0, sy * 0.10, 0.0),
+          new THREE.Vector3(sx * 0.18, sy * 0.12, -sz * 0.12),
+          new THREE.Vector3(sx * 0.22, sy * 0.10, -sz * 0.15),
+          new THREE.Vector3(0.0, sy * 0.08, 0.0),
+          new THREE.Vector3(-sx * 0.10, sy * 0.08, 0.0),
+          new THREE.Vector3(-sx * 0.18, sy * 0.08, sz * 0.10)
+        );
+      } else if (mode === 'figure8') {
+        // Style 3: Photogrammetric Figure-8 Double-Loop Corridor
+        const rX = sx * 0.68;
+        const rZ = sz * 0.55;
+        const baseY = sy * 0.60 + maxDim * 0.22;
+        const steps = 80;
+        for (let i = 0; i < steps; i++) {
+          const t = (i / steps) * Math.PI * 2;
+          camPoints.push(new THREE.Vector3(
+            Math.sin(t) * rX,
+            baseY + Math.cos(t * 2) * (maxDim * 0.06),
+            Math.sin(t * 2) * rZ * 0.65
+          ));
+          lookPoints.push(new THREE.Vector3(
+            Math.sin(t) * (sx * 0.12),
+            sy * 0.08,
+            0
+          ));
+        }
       }
 
-      const pathGeom = new THREE.BufferGeometry().setFromPoints(curvePoints);
+      droneFlightState.camCurve = new THREE.CatmullRomCurve3(camPoints, true, 'centripetal');
+      droneFlightState.lookCurve = new THREE.CatmullRomCurve3(lookPoints, true, 'centripetal');
+
+      // Render 3D Dashed Trajectory Ribbon + Waypoint Beads
+      const sampledPts = droneFlightState.camCurve.getSpacedPoints(120);
+      const pathGeom = new THREE.BufferGeometry().setFromPoints(sampledPts);
       const pathMat = new THREE.LineDashedMaterial({
         color: 0x22d3ee,
-        dashSize: maxDim * 0.03,
-        gapSize: maxDim * 0.015,
+        dashSize: maxDim * 0.025,
+        gapSize: maxDim * 0.012,
         transparent: true,
         opacity: 0.85
       });
@@ -656,22 +747,22 @@
       orbitLine.computeLineDistances();
       droneOrbitGroup.add(orbitLine);
 
-      // Waypoint nodes along the orbital ring
-      const wpGeom = new THREE.SphereGeometry(maxDim * 0.008, 12, 12);
+      // Waypoint nodes along the spline
+      const wpGeom = new THREE.SphereGeometry(maxDim * 0.007, 10, 10);
       const wpMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      for (let i = 0; i < 8; i++) {
-        const idx = Math.floor((i / 8) * segments);
+      for (let i = 0; i < 10; i++) {
+        const pt = droneFlightState.camCurve.getPointAt(i / 10);
         const wp = new THREE.Mesh(wpGeom, wpMat);
-        wp.position.copy(curvePoints[idx]);
+        wp.position.copy(pt);
         droneOrbitGroup.add(wp);
       }
 
       // Live glowing UAV indicator bead
-      const droneGeom = new THREE.SphereGeometry(maxDim * 0.016, 16, 16);
+      const droneGeom = new THREE.SphereGeometry(maxDim * 0.015, 14, 14);
       const droneMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
       const droneMarker = new THREE.Mesh(droneGeom, droneMat);
       droneOrbitGroup.add(droneMarker);
-      droneOrbitState.droneMarker = droneMarker;
+      droneFlightState.droneMarker = droneMarker;
     }
 
     // 6. Pointer Information Nodes (Hotspots) System
@@ -681,9 +772,6 @@
     let activePinIndex = -1;
     let hotspotItems = [];
 
-    // Customize your nodes here!
-    // Relative offsets (rx, ry, rz) auto-scale to your model's bounding box,
-    // OR replace `pos` directly with exact XYZ coordinates from Pick Mode.
     function createDefaultHotspots(size) {
       const defs = [
         {
@@ -693,7 +781,7 @@
           title: 'Primary Circular Structure (West)',
           desc: 'Reinforced concrete perimeter wall with active formwork scaffolding and stepped radial foundation apron.',
           relPos: new THREE.Vector3(-0.22, 0.08, 0.14),
-          camOffset: new THREE.Vector3(-0.55, 0.42, 0.55)
+          camOffset: new THREE.Vector3(-0.48, 0.38, 0.48)
         },
         {
           id: '2',
@@ -702,7 +790,7 @@
           title: 'Secondary Elevated Structure (East)',
           desc: 'Upper terraced circular tank featuring central valve chamber housing and timber-steel external shoring.',
           relPos: new THREE.Vector3(0.18, 0.14, -0.10),
-          camOffset: new THREE.Vector3(0.55, 0.48, -0.45)
+          camOffset: new THREE.Vector3(0.48, 0.42, -0.42)
         },
         {
           id: '3',
@@ -711,7 +799,7 @@
           title: 'Central Connecting Bridge & Channel',
           desc: 'Elevated structural walkway and utility conduit linking both circular basins across the graded embankment.',
           relPos: new THREE.Vector3(-0.02, 0.10, 0.02),
-          camOffset: new THREE.Vector3(-0.15, 0.45, 0.48)
+          camOffset: new THREE.Vector3(-0.15, 0.40, 0.45)
         },
         {
           id: '4',
@@ -720,7 +808,7 @@
           title: 'Graded Soil Slope & Perimeter Retaining',
           desc: 'Compacted laterite earthwork embankment with vegetation buffer boundary and drainage trenching.',
           relPos: new THREE.Vector3(0.28, 0.04, 0.22),
-          camOffset: new THREE.Vector3(0.65, 0.35, 0.60)
+          camOffset: new THREE.Vector3(0.55, 0.32, 0.52)
         },
         {
           id: 'cam',
@@ -729,7 +817,7 @@
           title: 'High-Altitude Drone Overview',
           desc: 'Full-site 3D photogrammetric inspection angle capturing spatial alignment, earthwork volume, and staging area.',
           relPos: new THREE.Vector3(0.02, 0.24, -0.04),
-          camOffset: new THREE.Vector3(-0.35, 0.72, 0.78)
+          camOffset: new THREE.Vector3(-0.35, 0.68, 0.72)
         }
       ];
 
@@ -773,9 +861,8 @@
       activePinIndex = index;
       const item = hotspotItems[index];
 
-      // Stop continuous drone orbit if user selects a specific inspection pin
-      if (droneOrbitState.active) {
-        toggleDroneOrbit(false);
+      if (droneFlightState.active) {
+        toggleDroneFlight(false);
       }
 
       hotspotItems.forEach((h, i) => {
@@ -789,7 +876,7 @@
         `XYZ: ${item.worldPos.x.toFixed(2)}, ${item.worldPos.y.toFixed(2)}, ${item.worldPos.z.toFixed(2)}`;
       infoCard.classList.add('visible');
 
-      // Smoothly fly camera to target viewpoint
+      controls.enableDamping = false;
       cameraFlight.active = true;
       cameraFlight.progress = 0;
       cameraFlight.startPos.copy(camera.position);
@@ -805,19 +892,17 @@
     });
 
     document.getElementById('prev-pin').addEventListener('click', () => {
-      const next = (activePinIndex - 1 + hotspotItems.length) % hotspotItems.length;
-      selectHotspot(next);
+      selectHotspot((activePinIndex - 1 + hotspotItems.length) % hotspotItems.length);
     });
 
     document.getElementById('next-pin').addEventListener('click', () => {
-      const next = (activePinIndex + 1) % hotspotItems.length;
-      selectHotspot(next);
+      selectHotspot((activePinIndex + 1) % hotspotItems.length);
     });
 
-    // Project 3D world positions to 2D screen coordinates + raycast occlusion check
+    // GPU-Accelerated Transform Projection + Movement-Gated Raycast Occlusion
     const projVec = new THREE.Vector3();
     const raycaster = new THREE.Raycaster();
-    let frameCounter = 0;
+    const lastOcclusionCamPos = new THREE.Vector3(Infinity, Infinity, Infinity);
 
     function updateHotspotsProjection() {
       if (!pinsVisible || hotspotItems.length === 0) {
@@ -825,15 +910,19 @@
         return;
       }
       hotspotsLayer.style.display = 'block';
-      frameCounter++;
 
       const widthHalf = window.innerWidth / 2;
       const heightHalf = window.innerHeight / 2;
 
+      // Only run expensive mesh raycasting if the camera actually moved
+      const camMoved = camera.position.distanceToSquared(lastOcclusionCamPos) > (modelMaxDim * 0.002);
+      if (camMoved) {
+        lastOcclusionCamPos.copy(camera.position);
+      }
+
       hotspotItems.forEach((item) => {
         projVec.copy(item.worldPos).project(camera);
 
-        // Hide if behind camera
         if (projVec.z > 1) {
           item.el.style.display = 'none';
           return;
@@ -843,11 +932,11 @@
         const y = -(projVec.y * heightHalf) + heightHalf;
 
         item.el.style.display = 'flex';
-        item.el.style.left = `${x}px`;
-        item.el.style.top = `${y}px`;
+        const scaleStr = item.el.classList.contains('selected') ? ' scale(1.22)' :
+                         (item.el.classList.contains('occluded') ? ' scale(0.85)' : '');
+        item.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)${scaleStr}`;
 
-        // Check occlusion every 6 frames for smooth 60fps performance
-        if (loadedModel && frameCounter % 6 === 0) {
+        if (loadedModel && camMoved) {
           const dir = item.worldPos.clone().sub(camera.position);
           const distToPin = dir.length();
           raycaster.set(camera.position, dir.normalize());
@@ -891,6 +980,7 @@
         model.position.sub(center);
         scene.add(model);
 
+        modelSize.copy(size);
         const maxDim = Math.max(size.x, size.y, size.z);
         modelMaxDim = maxDim;
         const fov = camera.fov * (Math.PI / 180);
@@ -899,11 +989,12 @@
         camera.position.set(0, maxDim * 0.45, cameraZ);
         camera.lookAt(0, 0, 0);
         controls.target.set(0, 0, 0);
+        controls.update();
 
         initialCameraState.pos.copy(camera.position);
         initialCameraState.target.copy(controls.target);
 
-        buildDroneTrajectoryVisuals(maxDim);
+        buildDroneTrajectory(droneFlightState.mode);
         createDefaultHotspots(size);
         loadContours('./contours.geojson', box, center, maxDim);
 
@@ -963,7 +1054,7 @@
       return sprite;
     }
 
-    // 9. Robust Contour & Label Processor
+    // 9. Contour & Label Processor
     function loadContours(url, modelBox, modelCenter, maxDim) {
       fetch(url)
         .then((res) => {
@@ -1069,108 +1160,111 @@
         });
     }
 
-    // 10. UI Button Listeners
+    // 10. UI Button & Drone Trajectory Mode Listeners
     const droneOrbitBtn = document.getElementById('btn-drone-orbit');
     const droneHud = document.getElementById('drone-hud');
 
-    function toggleDroneOrbit(forceState) {
-      droneOrbitState.active = (typeof forceState === 'boolean') ? forceState : !droneOrbitState.active;
-      droneOrbitGroup.visible = droneOrbitState.active;
+    function toggleDroneFlight(forceState) {
+      droneFlightState.active = (typeof forceState === 'boolean') ? forceState : !droneFlightState.active;
+      droneOrbitGroup.visible = droneFlightState.active && droneFlightState.showPath;
 
-      if (droneOrbitState.active) {
-        // Initialize angle from current camera azimuth so transition is seamless
-        droneOrbitState.angle = Math.atan2(camera.position.z, camera.position.x);
+      if (droneFlightState.active) {
+        cameraFlight.active = false;
         controls.autoRotate = false;
+        controls.enableDamping = false; // Prevent damping from fighting spline camera updates
         autoRotateBtn.classList.remove('active');
         autoRotateBtn.innerText = '⟳ Auto-Rotate: OFF';
 
         droneOrbitBtn.classList.add('drone-active');
-        droneOrbitBtn.innerText = '🚁 Drone Orbit: ON';
+        droneOrbitBtn.innerText = '🚁 Drone Flight: ON';
         droneHud.classList.add('visible');
       } else {
+        controls.enableDamping = true;
+        controls.update(); // Sync OrbitControls cleanly to current camera pose
         droneOrbitBtn.classList.remove('drone-active');
-        droneOrbitBtn.innerText = '🚁 Drone Orbit: OFF';
+        droneOrbitBtn.innerText = '🚁 Drone Flight: OFF';
         droneHud.classList.remove('visible');
       }
     }
 
-    droneOrbitBtn.addEventListener('click', () => toggleDroneOrbit());
+    droneOrbitBtn.addEventListener('click', () => toggleDroneFlight());
 
-    document.getElementById('orbit-speed').addEventListener('input', (e) => {
-      droneOrbitState.speed = parseFloat(e.target.value);
+    // Switch between 360 Orbit, Low Fly-By, and Figure-8
+    document.querySelectorAll('.mode-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        droneFlightState.mode = pill.dataset.mode;
+        droneFlightState.u = 0;
+        buildDroneTrajectory(droneFlightState.mode);
+        droneOrbitGroup.visible = droneFlightState.active && droneFlightState.showPath;
+      });
     });
 
-    // Pause Drone Orbit automatically if user manually grabs the scene
+    document.getElementById('orbit-speed').addEventListener('input', (e) => {
+      droneFlightState.speed = parseFloat(e.target.value);
+    });
+
+    document.getElementById('toggle-path-vis').addEventListener('change', (e) => {
+      droneFlightState.showPath = e.target.checked;
+      droneOrbitGroup.visible = droneFlightState.active && droneFlightState.showPath;
+    });
+
+    // Cleanly hand control back to user on drag/touch without jerk
     controls.addEventListener('start', () => {
       cameraFlight.active = false;
-      if (droneOrbitState.active) {
-        toggleDroneOrbit(false);
+      if (droneFlightState.active) {
+        toggleDroneFlight(false);
       }
+      controls.enableDamping = true;
     });
 
     const pinsBtn = document.getElementById('btn-pins');
     pinsBtn.addEventListener('click', () => {
       pinsVisible = !pinsVisible;
-      if (pinsVisible) {
-        pinsBtn.classList.add('active');
-        pinsBtn.innerText = '📍 Pins: ON';
-      } else {
-        pinsBtn.classList.remove('active');
-        pinsBtn.innerText = '📍 Pins: OFF';
-        infoCard.classList.remove('visible');
-      }
+      pinsBtn.classList.toggle('active', pinsVisible);
+      pinsBtn.innerText = pinsVisible ? '📍 Pins: ON' : '📍 Pins: OFF';
+      if (!pinsVisible) infoCard.classList.remove('visible');
     });
 
     const contourBtn = document.getElementById('btn-contours');
     contourBtn.addEventListener('click', () => {
       contourGroup.visible = !contourGroup.visible;
-      if (contourGroup.visible) {
-        contourBtn.classList.add('active');
-        contourBtn.innerText = '🗺️ Contours: ON';
-      } else {
-        contourBtn.classList.remove('active');
-        contourBtn.innerText = '🗺️ Contours: OFF';
-      }
+      contourBtn.classList.toggle('active', contourGroup.visible);
+      contourBtn.innerText = contourGroup.visible ? '🗺️ Contours: ON' : '🗺️ Contours: OFF';
     });
 
     const labelsBtn = document.getElementById('btn-labels');
     labelsBtn.addEventListener('click', () => {
       labelGroup.visible = !labelGroup.visible;
-      if (labelGroup.visible) {
-        labelsBtn.classList.add('active');
-        labelsBtn.innerText = '🏷️ Labels: ON';
-      } else {
-        labelsBtn.classList.remove('active');
-        labelsBtn.innerText = '🏷️ Labels: OFF';
-      }
+      labelsBtn.classList.toggle('active', labelGroup.visible);
+      labelsBtn.innerText = labelGroup.visible ? '🏷️ Labels: ON' : '🏷️ Labels: OFF';
     });
 
     const autoRotateBtn = document.getElementById('btn-autorotate');
     autoRotateBtn.addEventListener('click', () => {
-      if (droneOrbitState.active) toggleDroneOrbit(false);
+      if (droneFlightState.active) toggleDroneFlight(false);
+      controls.enableDamping = true;
       controls.autoRotate = !controls.autoRotate;
-      if (controls.autoRotate) {
-        autoRotateBtn.classList.add('active');
-        autoRotateBtn.innerText = '⟳ Auto-Rotate: ON';
-      } else {
-        autoRotateBtn.classList.remove('active');
-        autoRotateBtn.innerText = '⟳ Auto-Rotate: OFF';
-      }
+      autoRotateBtn.classList.toggle('active', controls.autoRotate);
+      autoRotateBtn.innerText = controls.autoRotate ? '⟳ Auto-Rotate: ON' : '⟳ Auto-Rotate: OFF';
     });
 
     document.getElementById('btn-reset').addEventListener('click', () => {
-      toggleDroneOrbit(false);
+      toggleDroneFlight(false);
       cameraFlight.active = false;
       infoCard.classList.remove('visible');
       activePinIndex = -1;
       hotspotItems.forEach(h => h.el.classList.remove('selected'));
 
+      controls.enableDamping = false;
       camera.position.copy(initialCameraState.pos);
       controls.target.copy(initialCameraState.target);
       controls.update();
+      controls.enableDamping = true;
     });
 
-    // Coordinate Picker Helper (Click Pick Mode button or Shift+Click on mesh)
+    // Coordinate Picker Helper
     let pickMode = false;
     const pickBtn = document.getElementById('btn-pick');
     const coordToast = document.getElementById('coord-toast');
@@ -1206,53 +1300,56 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // 11. Main Render & Animation Loop
+    // 11. Main Render & Animation Loop (Frame-Rate Independent & Jerk-Free)
     const clock = new THREE.Clock();
+    const desiredCamPos = new THREE.Vector3();
+    const desiredLookPos = new THREE.Vector3();
+    const forwardVec = new THREE.Vector3();
 
     function animate() {
       requestAnimationFrame(animate);
-      const dt = clock.getDelta();
+      // Clamp delta to max 50ms to eliminate frame-spike jumps
+      const dt = Math.min(clock.getDelta(), 0.05);
 
-      // A. Smooth Camera Fly-To when a hotspot pin is clicked
       if (cameraFlight.active) {
-        cameraFlight.progress = Math.min(1, cameraFlight.progress + dt * 1.6);
-        const ease = 1 - Math.pow(1 - cameraFlight.progress, 3); // Cubic ease-out
+        cameraFlight.progress = Math.min(1, cameraFlight.progress + dt * 1.5);
+        const ease = 1 - Math.pow(1 - cameraFlight.progress, 3);
         camera.position.lerpVectors(cameraFlight.startPos, cameraFlight.endPos, ease);
         controls.target.lerpVectors(cameraFlight.startTarget, cameraFlight.endTarget, ease);
+        camera.lookAt(controls.target);
+
         if (cameraFlight.progress >= 1) {
           cameraFlight.active = false;
+          controls.enableDamping = true;
+          controls.update();
         }
-      }
+      } else if (droneFlightState.active && droneFlightState.camCurve) {
+        droneFlightState.u = (droneFlightState.u + dt * droneFlightState.speed) % 1;
+        droneFlightState.camCurve.getPointAt(droneFlightState.u, desiredCamPos);
+        droneFlightState.lookCurve.getPointAt(droneFlightState.u, desiredLookPos);
 
-      // B. Drone Orbit Trajectory Flight Mode
-      if (droneOrbitState.active) {
-        droneOrbitState.angle += dt * droneOrbitState.speed;
-        const theta = droneOrbitState.angle;
-        const r = droneOrbitState.radius;
-        const targetX = Math.cos(theta) * r;
-        const targetZ = Math.sin(theta) * r;
-        const targetY = droneOrbitState.baseHeight + Math.sin(theta * 2) * (modelMaxDim * 0.08);
+        // Exponential frame-rate independent smoothing (never stutters across 60Hz/120Hz screens)
+        const smoothFactor = 1 - Math.exp(-6.0 * dt);
+        camera.position.lerp(desiredCamPos, smoothFactor);
+        controls.target.lerp(desiredLookPos, smoothFactor);
+        camera.lookAt(controls.target);
 
-        camera.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.06);
-        controls.target.lerp(new THREE.Vector3(0, 0, 0), 0.06);
-
-        if (droneOrbitState.droneMarker) {
-          // Place glowing UAV marker slightly ahead of camera on the flight ring
-          const leadTheta = theta + 0.18;
-          droneOrbitState.droneMarker.position.set(
-            Math.cos(leadTheta) * r,
-            droneOrbitState.baseHeight + Math.sin(leadTheta * 2) * (modelMaxDim * 0.08),
-            Math.sin(leadTheta) * r
-          );
+        if (droneFlightState.droneMarker) {
+          const leadU = (droneFlightState.u + 0.035) % 1;
+          droneFlightState.camCurve.getPointAt(leadU, droneFlightState.droneMarker.position);
         }
 
         // Update Telemetry HUD
-        const hdg = Math.round(((theta * 180 / Math.PI) % 360 + 360) % 360);
-        document.getElementById('hud-heading').textContent = `HDG ${String(hdg).padStart(3, '0')}°`;
-        document.getElementById('hud-alt').textContent = `${targetY.toFixed(1)} m`;
+        camera.getWorldDirection(forwardVec);
+        const hdgRad = Math.atan2(forwardVec.x, -forwardVec.z);
+        const hdgDeg = Math.round(((hdgRad * 180 / Math.PI) + 360) % 360);
+        document.getElementById('hud-heading').textContent = `HDG ${String(hdgDeg).padStart(3, '0')}°`;
+        document.getElementById('hud-alt').textContent = `${camera.position.y.toFixed(1)} m`;
+      } else {
+        // Manual OrbitControls mode
+        controls.update();
       }
 
-      controls.update();
       updateHotspotsProjection();
       renderer.render(scene, camera);
     }
